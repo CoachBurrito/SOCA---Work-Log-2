@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work Log — Email Only</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="wrap">
+    <h1>Work Log</h1>
+    <p class="muted">Fill this out and hit Send. Your email app will open with everything pre-filled. Just press send.</p>
+
+    <form id="form" class="card">
+      <div class="grid-2">
+        <div>
+          <label for="staff">Your name</label>
+          <input id="staff" type="text" required placeholder="e.g., Aaron Rhodes">
+        </div>
+        <div>
+          <label for="date">Date</label>
+          <input id="date" type="date" required>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="start">Start time</label>
+          <input id="start" type="time" required>
+        </div>
+        <div>
+          <label for="end">End time</label>
+          <input id="end" type="time" required>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="category">Category</label>
+          <select id="category" required>
+            <option value="">Select…</option>
+            <option>Installation</option>
+            <option>Maintenance</option>
+            <option>Client Call</option>
+            <option>Court</option>
+            <option>Admin</option>
+            <option>Travel</option>
+            <option>Training</option>
+            <option>Collections</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="client">Client / Case # (optional)</label>
+          <input id="client" type="text" placeholder="e.g., SM-12345">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="location">Location (optional)</label>
+          <input id="location" type="text" placeholder="office, field, court, etc.">
+        </div>
+        <div class="honeypot">
+          <label for="website">Leave this blank</label>
+          <input id="website" type="text" autocomplete="off">
+        </div>
+      </div>
+
+      <label for="notes">What did you do?</label>
+      <textarea id="notes" rows="3" placeholder="Short description" required></textarea>
+
+      <div class="actions">
+        <button type="submit">Send</button>
+        <span id="status" class="status muted"></span>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const to = "arhodes@scramsystems.com"; // change this if needed
+    const form = document.getElementById('form');
+    const status = document.getElementById('status');
+
+    // prefill date
+    const d = new Date(); const pad=n=>String(n).padStart(2,'0');
+    document.getElementById('date').value = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      status.textContent = '';
+
+      const staff = document.getElementById('staff').value.trim();
+      const date = document.getElementById('date').value;
+      const start = document.getElementById('start').value;
+      const end = document.getElementById('end').value;
+      const category = document.getElementById('category').value;
+      const client = document.getElementById('client').value.trim();
+      const location = document.getElementById('location').value.trim();
+      const notes = document.getElementById('notes').value.trim();
+      const website = document.getElementById('website').value;
+
+      if (website) return; // honeypot
+      if (!staff || !date || !start || !end || !category || !notes) {
+        status.textContent = 'Please fill all required fields.';
+        return;
+      }
+
+      const subject = encodeURIComponent(`Work Log — ${staff} — ${date}`);
+      const body = encodeURIComponent(
+`Staff: ${staff}
+Date: ${date}
+Start: ${start}
+End: ${end}
+Category: ${category}
+Client: ${client}
+Location: ${location}
+Notes:
+${notes}
+
+Submitted: ${new Date().toLocaleString()}`
+      );
+      const a = document.createElement('a');
+      a.href = \`mailto:\${to}?subject=\${subject}&body=\${body}\`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  </script>
+</body>
+</html>
